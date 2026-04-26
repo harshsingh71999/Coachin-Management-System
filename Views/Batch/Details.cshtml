@@ -1,0 +1,130 @@
+﻿@model CoachingManagementSystem.Models.Batch
+
+@{
+    ViewData["Title"] = "Batch Details";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>@Model.BatchName</h2>
+        </div>
+        <div class="col-md-4 text-end">
+            @if (User.IsInRole("Admin"))
+            {
+                
+                <a href="@Url.Action("MarkAttendance", "Attendance", new { batchId = Model.BatchId })" class="btn btn-success">
+                    <i class="fas fa-calendar-check"></i> Mark Attendance
+                </a>
+            }
+            <a href="@Url.Action("Index")" class="btn btn-secondary">Back</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Batch Information</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <td><strong>Subject:</strong></td>
+                            <td>@Model.Subject</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Instructor:</strong></td>
+                            <td>@Model.InstructorName</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Start Time:</strong></td>
+                            <td>@Model.StartTime.ToString(@"hh\:mm")</td>
+                        </tr>
+                        <tr>
+                            <td><strong>End Time:</strong></td>
+                            <td>@Model.EndTime.ToString(@"hh\:mm")</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Status:</strong></td>
+                            <td>
+                                @if (Model.IsActive)
+                                {
+                                    <span class="badge bg-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Inactive</span>
+                                }
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Created:</strong></td>
+                            <td>@Model.CreatedDate.ToString("dd/MM/yyyy")</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Description</h5>
+                </div>
+                <div class="card-body">
+                    <p>@Model.Description</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Enrolled Students (@Model.Students.Count())</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Students.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Phone</th>
+                                        <th>Enrollment Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var student in Model.Students)
+                                    {
+                                        <tr>
+                                            <td>@student.Name</td>
+                                            <td>@student.Email</td>
+                                            <td>@student.Phone</td>
+                                            <td>@student.EnrollmentDate.ToString("dd/MM/yyyy")</td>
+                                            <td>
+                                                <a href="@Url.Action("Details", "Student", new { id = student.StudentId })"
+                                                       class="btn btn-sm btn-info">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No students enrolled in this batch</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

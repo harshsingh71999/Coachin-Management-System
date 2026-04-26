@@ -1,0 +1,67 @@
+﻿@model List<CoachingManagementSystem.Models.Batch>
+
+@{
+    ViewData["Title"] = "Batches";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <h2><i class="fas fa-book"></i> Batches</h2>
+        </div>
+        @if (User.IsInRole("Admin"))
+        {
+            <div class="col-md-6 text-end">
+                <a href="@Url.Action("Create")" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Create Batch
+                </a>
+            </div>
+        }
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="row">
+            @foreach (var batch in Model)
+            {
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h5>@batch.BatchName</h5>
+                        </div>
+                        <div class="card-body">
+                            <p><strong>Subject:</strong> @batch.Subject</p>
+                            <p><strong>Instructor:</strong> @batch.InstructorName</p>
+                            <p><strong>Timing:</strong> @batch.StartTime.ToString(@"hh\:mm") - @batch.EndTime.ToString(@"hh\:mm")</p>
+                            <p><strong>Students:</strong> <span class="badge bg-primary">@batch.Students.Count()</span></p>
+                            <p>@batch.Description</p>
+                        </div>
+                        <div class="card-footer">
+                            <a href="@Url.Action("Details", new { id = batch.BatchId })" class="btn btn-sm btn-info">
+                                <i class="fas fa-eye"></i> View Details
+                            </a>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                
+                                <form method="post" asp-action="Delete" asp-route-id="@batch.BatchId"
+                                      style="display: inline;" onsubmit="return confirm('Are you sure?');">
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> No batches found. @if (User.IsInRole("Admin")) {
+            <a href="@Url.Action("Create")">Create a new batch</a>
+        }
+    </div>
+}
+</div>

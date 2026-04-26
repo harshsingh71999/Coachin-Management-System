@@ -1,0 +1,84 @@
+﻿@model CoachingManagementSystem.Models.ViewModels.MarkAttendanceViewModel
+
+@{
+    ViewData["Title"] = "Mark Attendance";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <h2>Mark Attendance - @Model.BatchName</h2>
+        </div>
+        <div class="col-md-6 text-end">
+            <a href="@Url.Action("Index")" class="btn btn-secondary">Back</a>
+        </div>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-body">
+            <form asp-action="MarkAttendance" method="post">
+                @Html.AntiForgeryToken()
+                
+                <div asp-validation-summary="All" class="text-danger"></div>
+
+                <input type="hidden" asp-for="BatchId" />
+                <input type="hidden" asp-for="BatchName" />
+
+                <div class="mb-3 col-md-4">
+                    <label class="form-label fw-bold">Attendance Date</label>
+                    <input type="date" class="form-control" asp-for="AttendanceDate" required>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Student Name</th>
+                                <th class="text-center">Present</th>
+                                <th>Remarks</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < Model.Students.Count; i++)
+                            {
+                                <tr>
+                                    <td>
+                                        @Model.Students[i].StudentName
+                                        @* Crucial: Bind indices correctly *@
+                                        <input type="hidden" name="Students[@i].StudentId" value="@Model.Students[i].StudentId" />
+                                        <input type="hidden" name="Students[@i].StudentName" value="@Model.Students[i].StudentName" />
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="form-check d-inline-block">
+                                            @* Checkbox for IsPresent *@
+                                            <input type="checkbox"
+                                                   name="Students[@i].IsPresent"
+                                                   value="true"
+                                                   class="form-check-input"
+                                            @(Model.Students[i].IsPresent ? "checked" : "") />
+                                            @* Hidden input sends 'false' if checkbox is unchecked *@
+                                            <input type="hidden" name="Students[@i].IsPresent" value="false" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <input type="text" name="Students[@i].Remarks"
+                                               class="form-control form-control-sm"
+                                               value="@Model.Students[i].Remarks"
+                                               placeholder="Optional remarks..." />
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-3">
+                    <button type="submit" class="btn btn-success px-4">
+                        <i class="fas fa-save"></i> Save Attendance
+                    </button>
+                    <a href="@Url.Action("Index")" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

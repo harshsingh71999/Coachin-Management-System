@@ -1,0 +1,117 @@
+﻿@model CoachingManagementSystem.Models.Student
+
+@{
+    ViewData["Title"] = "Student Details";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <h2>@Model.Name</h2>
+        </div>
+        <div class="col-md-6 text-end">
+            @if (User.IsInRole("Admin"))
+            {
+                <a href="@Url.Action("Edit", new { id = Model.StudentId })" class="btn btn-warning">
+                    <i class="fas fa-edit"></i> Edit
+                </a>
+            }
+            <a href="@Url.Action("Index")" class="btn btn-secondary">Back</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Personal Information</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <td><strong>Email:</strong></td>
+                            <td>@Model.Email</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Phone:</strong></td>
+                            <td>@Model.Phone</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Address:</strong></td>
+                            <td>@Model.Address</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Enrollment Date:</strong></td>
+                            <td>@Model.EnrollmentDate.ToString("dd/MM/yyyy")</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Batch:</strong></td>
+                            <td>
+                                @if (Model.Batch != null)
+                                {
+                                    <span class="badge bg-info">@Model.Batch.BatchName</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Not Assigned</span>
+                                }
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Quick Links</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        <a href="@Url.Action("Report", "Attendance", new { studentId = Model.StudentId })"
+                               class="list-group-item list-group-item-action">
+                            <i class="fas fa-calendar-check"></i> View Attendance
+                        </a>
+                        <a href="@Url.Action("Report", "Performance", new { studentId = Model.StudentId })"
+                               class="list-group-item list-group-item-action">
+                            <i class="fas fa-chart-bar"></i> View Performance
+                        </a>
+                        <a href="@Url.Action("Index", "Fees")"
+                               class="list-group-item list-group-item-action">
+                            <i class="fas fa-rupiah-sign"></i> View Fees
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Attendance Summary</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Attendances.Any())
+                    {
+                        var totalAttendance = Model.Attendances.Count;
+                        var presentDays = Model.Attendances.Count(a => a.IsPresent);
+                        var percentage = (presentDays * 100) / totalAttendance;
+
+                        <div class="alert alert-info">
+                            <strong>Total Classes:</strong> @totalAttendance |
+                            <strong>Present:</strong> @presentDays |
+                            <strong>Attendance:</strong> @percentage%
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No attendance records</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

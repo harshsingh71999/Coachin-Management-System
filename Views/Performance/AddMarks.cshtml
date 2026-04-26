@@ -1,0 +1,72 @@
+﻿@model CoachingManagementSystem.Models.Performance
+
+@{
+    ViewData["Title"] = "Add Marks";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-6 offset-md-3">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Add Test Marks</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="AddMarks" method="post">
+                        @Html.AntiForgeryToken()
+                          <div class="mb-3">
+                            <label class="form-label">Student</label>
+                            <div class="mb-3">
+                                <label class="form-label">Student</label>
+                                <select class="form-select" asp-for="StudentId" asp-items="ViewBag.Students">
+                                    <option value="">-- Select Student --</option>
+                                </select>
+                                <span class="text-danger" asp-validation-for="StudentId"></span>
+                            </div>
+                            <span class="text-danger" asp-validation-for="StudentId"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Test Name</label>
+                            <input type="text" class="form-control" asp-for="TestName"
+                                   placeholder="e.g., Mid Term Exam" required>
+                            <span class="text-danger" asp-validation-for="TestName"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Marks Obtained</label>
+                                    <input type="number" class="form-control" asp-for="Marks"
+                                           step="0.01" required>
+                                    <span class="text-danger" asp-validation-for="Marks"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Total Marks</label>
+                                    <input type="number" class="form-control" asp-for="TotalMarks"
+                                           step="0.01" required>
+                                    <span class="text-danger" asp-validation-for="TotalMarks"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Test Date</label>
+                            <input type="date" class="form-control" asp-for="TestDate">
+                        </div>
+
+                        <div class="mb-3">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-save"></i> Save Marks
+                            </button>
+                        </div>
+
+                        <a href="@Url.Action("Index")" class="btn btn-secondary w-100">Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

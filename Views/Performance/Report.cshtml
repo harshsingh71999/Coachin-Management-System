@@ -1,0 +1,83 @@
+﻿@model List<CoachingManagementSystem.Models.Performance>
+
+@{
+    ViewData["Title"] = "Performance Report";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>Performance Report - @ViewBag.StudentName</h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="@Url.Action("Details", "Student", new { id = ViewBag.StudentId })" class="btn btn-secondary">
+                Back to Student
+            </a>
+        </div>
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <h3>@ViewBag.AverageMarks.ToString("F2")%</h3>
+                    <p><i class="fas fa-percentage"></i> Average Marks</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <h3>@ViewBag.TotalTests</h3>
+                    <p><i class="fas fa-list"></i> Total Tests</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <h3>@Model.OrderByDescending(p => p.Percentage).First().Grade</h3>
+                    <p><i class="fas fa-star"></i> Best Grade</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5>Test Details</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Test Name</th>
+                                <th>Marks</th>
+                                <th>Percentage</th>
+                                <th>Grade</th>
+                                <th>Test Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var record in Model.OrderByDescending(p => p.TestDate))
+                            {
+                                <tr>
+                                    <td>@record.TestName</td>
+                                    <td>@record.Marks / @record.TotalMarks</td>
+                                    <td>@record.Percentage.ToString("F2")%</td>
+                                    <td>
+                                        <span class="badge bg-success">@record.Grade</span>
+                                    </td>
+                                    <td>@record.TestDate.ToString("dd/MM/yyyy")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> No performance records found for this student.
+        </div>
+    }
+</div>

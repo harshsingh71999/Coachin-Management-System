@@ -1,0 +1,170 @@
+﻿@model CoachingManagementSystem.Models.ViewModels.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<style>
+    /* Stats Cards */
+    .stat-card {
+        padding: 1.5rem;
+        border-radius: 0.75rem;
+        color: white;
+        margin-bottom: 1rem;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease;
+    }
+    .stat-card:hover { transform: translateY(-5px); }
+    .bg-students { background: linear-gradient(45deg, #4e73df, #224abe); }
+    .bg-batches { background: linear-gradient(45deg, #1cc88a, #13855c); }
+    .bg-paid { background: linear-gradient(45deg, #36b9cc, #258391); }
+    .bg-pending { background: linear-gradient(45deg, #f6c23e, #dda20a); }
+    
+    /* THE VERTICAL SCROLLER */
+    .dashboard-scroller {
+        max-height: 350px; /* Adjust this height as needed */
+        overflow-y: auto;
+        padding-right: 5px;
+    }
+
+    /* Custom Scrollbar Styling */
+    .dashboard-scroller::-webkit-scrollbar {
+        width: 6px;
+    }
+    .dashboard-scroller::-webkit-scrollbar-thumb {
+        background-color: #4e73df;
+        border-radius: 10px;
+    }
+    .dashboard-scroller::-webkit-scrollbar-track {
+        background: #f1f1f1;
+    }
+
+    /* Sticky Table Header */
+    .sticky-header th {
+        position: sticky;
+        top: 0;
+        background-color: #f8f9fc !important;
+        z-index: 10;
+        border-bottom: 2px solid #e3e6f0;
+    }
+
+    .card { border: none; box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15); border-radius: 0.5rem; }
+    .card-header { background-color: #f8f9fc; border-bottom: 1px solid #e3e6f0; font-weight: bold; color: #4e73df; }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">Admin Dashboard</h1>
+    </div>
+
+    <div class="row">
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card bg-students">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-white-50 small text-uppercase">Total Students</div>
+                        <div class="h3 font-weight-bold">@Model.TotalStudents</div>
+                    </div>
+                    <i class="fas fa-users fa-2x text-white-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card bg-batches">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-white-50 small text-uppercase">Active Batches</div>
+                        <div class="h3 font-weight-bold">@Model.TotalBatches</div>
+                    </div>
+                    <i class="fas fa-book fa-2x text-white-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card bg-paid">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-white-50 small text-uppercase">Fees Collected</div>
+                        <div class="h3 font-weight-bold">₹@Model.TotalFeesPaid.ToString("N0")</div>
+                    </div>
+                    <i class="fas fa-check-circle fa-2x text-white-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card bg-pending">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-white-50 small text-uppercase">Fees Pending</div>
+                        <div class="h3 font-weight-bold">₹@Model.TotalFeesPending.ToString("N0")</div>
+                    </div>
+                    <i class="fas fa-exclamation-triangle fa-2x text-white-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-3">
+        <div class="col-lg-8">
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary">Top 5 Students by Performance</h6>
+                    <span class="badge bg-primary">Live Data</span>
+                </div>
+                <div class="card-body p-0"> <div class="dashboard-scroller">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="sticky-header">
+                                <tr>
+                                    <th class="ps-3">Rank</th>
+                                    <th>Student Name</th>
+                                    <th>Avg. Marks</th>
+                                    <th>Grade</th>
+                                    <th class="text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{ int rank = 1; }
+                                @if (Model.TopStudents != null && Model.TopStudents.Any())
+                                {
+                                    foreach (var student in Model.TopStudents)
+                                    {
+                                        <tr>
+                                            <td class="ps-3"><span class="badge bg-secondary">#@rank</span></td>
+                                            <td class="fw-bold">@student.Name</td>
+                                            <td>@student.AverageMarks.ToString("0.00")</td>
+                                            <td>
+                                                <span class="badge @(student.Grade == "A+" ? "bg-success" : "bg-primary")">
+                                                    @student.Grade
+                                                </span>
+                                            </td>
+                                            <td class="text-center">
+                                                <a href="@Url.Action("Report", "Performance", new { studentId = student.StudentId })" 
+                                                   class="btn btn-sm btn-outline-primary">
+                                                    View Report
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        rank++;
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="5" class="text-center py-5 text-muted">
+                                            <i class="fas fa-info-circle d-block mb-2 fa-2x"></i>
+                                            No performance data available yet.
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-footer text-center bg-white">
+                    <small class="text-muted">Scroll to see more students</small>
+                </div>
+            </div>
+        </div>
+
+      
+</div>
